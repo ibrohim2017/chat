@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kundalik Tekshirish va Oilaviy Chat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        /* Kundalik qismi */
+        .diary-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .date-selector {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #cbd5e0;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .check-btn {
+            padding: 10px 20px;
+            background-color: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .check-btn:hover {
+            background-color: #38a169;
+        }
+
+        .diary-results {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f7fafc;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .plus-badge {
+            background-color: #48bb78;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .minus-badge {
+            background-color: #e53e3e;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .total-score {
+            text-align: center;
+            padding: 15px;
+            background-color: #667eea;
+            color: white;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .total-score h3 {
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Chat qismi */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .online-users {
+            display: flex;
+            gap: 10px;
+        }
+
+        .user-badge {
+            padding: 5px 10px;
+            background-color: #48bb78;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: #f7fafc;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.own {
+            align-self: flex-end;
+            background-color: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.other {
+            align-self: flex-start;
+            background-color: #e2e8f0;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e0;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background-color: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .chat-input button:hover {
+            background-color: #5a6fd8;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .voice-btn {
+            padding: 10px 15px;
+            background-color: #48bb78;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .voice-btn:hover {
+            background-color: #38a169;
+        }
+
+        .voice-btn.recording {
+            background-color: #e53e3e;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .login-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            max-width: 400px;
+            margin: 50px auto;
+            text-align: center;
+        }
+
+        .login-section h2 {
+            margin-bottom: 20px;
+            color: #4a5568;
+        }
+
+        .user-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .user-btn {
+            padding: 12px;
+            background-color: #f7fafc;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .user-btn:hover {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .system-message {
+            text-align: center;
+            font-style: italic;
+            color: #718096;
+            padding: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="login" class="login-section">
+        <h2>Kundalik Tekshirish va Oilaviy Chat</h2>
+        <p>O'zingizni tanlang:</p>
+        <div class="user-list">
+            <button class="user-btn" data-user="Onam">Onam</button>
+            <button class="user-btn" data-user="Otam">Otam</button>
+            <button class="user-btn" data-user="Akam">Akam</button>
+            <button class="user-btn" data-user="Opam">Opam</button>
+            <button class="user-btn" data-user="Men">Men (O'quvchi)</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        <h1>Kundalik Tekshirish va Oilaviy Chat</h1>
+
+        <div class="container">
+            <!-- Kundalik tekshirish qismi -->
+            <div class="panel">
+                <h2>📚 Kundalik Tekshirish</h2>
+
+                <div class="diary-controls">
+                    <input type="date" class="date-selector" id="date-selector">
+                    <button class="check-btn" id="check-diary">Tekshirish</button>
+                </div>
+
+                <div class="diary-results" id="diary-results">
+                    <!-- Kundalik natijalari shu yerda ko'rinadi -->
+                    <div class="system-message">Sanani tanlang va "Tekshirish" tugmasini bosing</div>
+                </div>
+
+                <div class="total-score" id="total-score">
+                    <h3>Jami Ball</h3>
+                    <div class="score-value">0</div>
+                </div>
+            </div>
+
+            <!-- Oilaviy chat qismi -->
+            <div class="panel">
+                <div class="chat-header">
+                    <h2>💬 Oilaviy Chat</h2>
+                    <div class="online-users" id="online-users">
+                        <!-- Online foydalanuvchilar -->
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Xabarlar shu yerda ko'rinadi -->
+                        <div class="system-message">Oilaviy chatga xush kelibsiz!</div>
+                    </div>
+
+                    <div class="chat-input">
+                        <input type="text" id="message-input" placeholder="Xabaringizni yozing...">
+                        <button id="send-btn">Yuborish</button>
+                    </div>
+
+                    <div class="voice-controls">
+                        <button class="voice-btn" id="record-btn">
+                            <span>🎤</span> Ovozli Xabar
+                        </button>
+                        <button class="voice-btn" id="call-btn">
+                            <span>📞</span> Qo'ng'iroq
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Login qismi
+            const loginSection = document.getElementById('login');
+            const mainApp = document.getElementById('main-app');
+            const userButtons = document.querySelectorAll('.user-btn');
+
+            let currentUser = '';
+            let onlineUsers = new Set();
+
+            userButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    currentUser = this.getAttribute('data-user');
+                    loginSection.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+
+                    // Online foydalanuvchilarga qo'shish
+                    onlineUsers.add(currentUser);
+                    updateOnlineUsers();
+
+                    // Foydalanuvchini chatda ko'rsatish
+                    addSystemMessage(`${currentUser} chatga qo'shildi`);
+
+                    // Dastlabki ma'lumotlarni yuklash
+                    loadMessages();
+                });
+            });
+
+            // Online foydalanuvchilarni yangilash
+            function updateOnlineUsers() {
+                const onlineUsersElement = document.getElementById('online-users');
+                onlineUsersElement.innerHTML = '';
+
+                onlineUsers.forEach(user => {
+                    const userBadge = document.createElement('span');
+                    userBadge.className = 'user-badge';
+                    userBadge.textContent = user;
+                    onlineUsersElement.appendChild(userBadge);
+                });
+            }
+
+            // Kundalik tekshirish
+            const dateSelector = document.getElementById('date-selector');
+            const checkDiaryBtn = document.getElementById('check-diary');
+            const diaryResults = document.getElementById('diary-results');
+            const totalScore = document.getElementById('total-score');
+
+            // Bugungi sanani o'rnatish
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            dateSelector.value = formattedDate;
+
+            checkDiaryBtn.addEventListener('click', function () {
+                const selectedDate = dateSelector.value;
+                checkDiaryForDate(selectedDate);
+            });
+
+            function checkDiaryForDate(date) {
+                // Fanlar ro'yxati
+                const subjects = [
+                    { name: 'Matematika', code: 'M' },
+                    { name: 'Ona tili', code: 'O' },
+                    { name: 'Ingliz tili', code: 'I' },
+                    { name: 'Tarix', code: 'T' },
+                    { name: 'Biologiya', code: 'B' },
+                    { name: 'Geografiya', code: 'G' },
+                    { name: 'Jismoniy tarbiya', code: 'J' }
+                ];
+
+                let totalPoints = 0;
+                let resultsHTML = '';
+
+                subjects.forEach(subject => {
+                    // Tasodifiy plus/minus (90% plus, 10% minus)
+                    const isPlus = Math.random() > 0.1;
+                    const points = isPlus ? 1 : -1;
+                    totalPoints += points;
+
+                    resultsHTML += `
+                        <div class="result-item">
+                            <div class="result-info">
+                                <div class="subject-icon">${subject.code}</div>
+                                <div>
+                                    <div><strong>${subject.name}</strong></div>
+                                    <div>${date}</div>
+                                </div>
+                            </div>
+                            <div class="${isPlus ? 'plus-badge' : 'minus-badge'}">
+                                ${isPlus ? '+1' : '-1'}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                diaryResults.innerHTML = resultsHTML;
+
+                // Jami ballarni yangilash
+                totalScore.querySelector('.score-value').textContent = totalPoints;
+                totalScore.style.backgroundColor = totalPoints >= 0 ? '#48bb78' : '#e53e3e';
+
+                // Chatda xabar qo'shamiz
+                addSystemMessage(`${currentUser} ${date} sanadagi kundalikni tekshirdi. Jami: ${totalPoints} ball`);
+            }
+
+            // Dastlabki kundalik tekshirish
+            checkDiaryForDate(formattedDate);
+
+            // Chat qismi
+            const chatMessages = document.getElementById('chat-messages');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const recordBtn = document.getElementById('record-btn');
+            const callBtn = document.getElementById('call-btn');
+
+            let messages = JSON.parse(localStorage.getItem('familyChatMessages')) || [
+                { sender: 'Onam', text: 'Bugun kundalik qanday?', time: '08:30', type: 'text' },
+                { sender: 'Men', text: 'Hammasi yaxshi, 5 ta plus oldim!', time: '08:32', type: 'text' },
+                { sender: 'Otam', text: 'Ajoyib! Juda yaxshi!', time: '08:35', type: 'text' }
+            ];
+
+            let isRecording = false;
+
+            function loadMessages() {
+                chatMessages.innerHTML = '';
+
+                if (messages.length === 0) {
+                    chatMessages.innerHTML = '<div class="system-message">Hozircha xabarlar yo\'q. Birinchi xabarni siz yozing!</div>';
+                    return;
+                }
+
+                messages.forEach(msg => {
+                    addMessageToChat(msg.sender, msg.text, msg.time, msg.type);
+                });
+
+                // Pastga aylantirish
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addMessageToChat(sender, text, time, type = 'text') {
+                if (type === 'system') {
+                    const systemMsg = document.createElement('div');
+                    systemMsg.className = 'system-message';
+                    systemMsg.textContent = text;
+                    chatMessages.appendChild(systemMsg);
+                } else {
+                    const messageDiv = document.createElement('div');
+                    const isOwn = sender === currentUser;
+
+                    messageDiv.className = `message ${isOwn ? 'own' : 'other'}`;
+
+                    messageDiv.innerHTML = `
+                        <div class="message-sender">${sender}</div>
+                        <div>${text}</div>
+                        <div class="message-time">${time}</div>
+                    `;
+
+                    chatMessages.appendChild(messageDiv);
+                }
+
+                // Pastga aylantirish
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addSystemMessage(text) {
+                const timestamp = new Date().toLocaleTimeString('uz-UZ', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                messages.push({
+                    sender: 'System',
+                    text: text,
+                    time: timestamp,
+                    type: 'system'
+                });
+
+                // LocalStoragda saqlash
+                localStorage.setItem('familyChatMessages', JSON.stringify(messages));
+
+                addMessageToChat('System', text, timestamp, 'system');
+            }
+
+            function sendMessage() {
+                const text = messageInput.value.trim();
+
+                if (text === '') return;
+
+                const timestamp = new Date().toLocaleTimeString('uz-UZ', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                // Xabarni qo'shamiz
+                messages.push({
+                    sender: currentUser,
+                    text: text,
+                    time: timestamp,
+                    type: 'text'
+                });
+
+                // LocalStoragda saqlash
+                localStorage.setItem('familyChatMessages', JSON.stringify(messages));
+
+                addMessageToChat(currentUser, text, timestamp);
+
+                // Inputni tozalash
+                messageInput.value = '';
+            }
+
+            sendBtn.addEventListener('click', sendMessage);
+
+            messageInput.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+
+            // Ovozli xabar yuborish (simulyatsiya)
+            recordBtn.addEventListener('click', function () {
+                if (!isRecording) {
+                    // Ovoz yozishni boshlash
+                    isRecording = true;
+                    recordBtn.classList.add('recording');
+                    recordBtn.innerHTML = '<span>⏹</span> To\'xtatish';
+
+                    addSystemMessage(`${currentUser} ovozli xabar yozmoqda...`);
+                } else {
+                    // Ovoz yozishni to'xtatish
+                    isRecording = false;
+                    recordBtn.classList.remove('recording');
+                    recordBtn.innerHTML = '<span>🎤</span> Ovozli Xabar';
+
+                    addSystemMessage(`${currentUser} ovozli xabar yubordi`);
+                }
+            });
+
+            // Qo'ng'iroq qilish (simulyatsiya)
+            callBtn.addEventListener('click', function () {
+                addSystemMessage(`${currentUser} oilaviy qo'ng'iroqni boshladi`);
+
+                // Demo uchun 3 soniya keyin "qo'ng'iroq tugadi" xabarini qo'shamiz
+                setTimeout(() => {
+                    addSystemMessage('Qo\'ng\'iroq tugadi');
+                }, 3000);
+            });
+
+            // Dastlabki yuklash
+            loadMessages();
+
+            // Har 30 soniyada yangi foydalanuvchi qo'shilishi (simulyatsiya)
+            setInterval(function () {
+                const users = ['Onam', 'Otam', 'Akam', 'Opam'];
+                const randomUser = users[Math.floor(Math.random() * users.length)];
+
+                if (!onlineUsers.has(randomUser) && onlineUsers.size < 4) {
+                    onlineUsers.add(randomUser);
+                    updateOnlineUsers();
+                    addSystemMessage(`${randomUser} online bo'ldi`);
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+
+</html>
